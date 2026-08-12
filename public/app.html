@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Congés+ — Prototype</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<script src="/transitions.js"></script>
+
+<div class="shell">
+  <div class="sidebar">
+    <div class="brand">
+      <div class="brand-mark"></div>
+      <div class="brand-name">Congés+</div>
+    </div>
+    <div>
+      <div class="nav-label">Navigation</div>
+      <div class="role-switch" id="navSwitch"></div>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="top-bar">
+      <div class="who-am-i" id="whoAmI"></div>
+      <span class="logout-link" onclick="logout()">Se déconnecter</span>
+    </div>
+
+    <div class="view active" id="view-employe">
+      <header class="page-head">
+        <h1 id="employeGreeting">Bonjour</h1>
+        <p>Voici votre solde et vos demandes d'absence.</p>
+      </header>
+
+      <div class="grid cols-2">
+        <div class="card">
+          <h3>Nouvelle demande</h3>
+          <div class="form-row">
+            <div>
+              <label>Date de début</label>
+              <input type="date" id="startDate">
+            </div>
+            <div>
+              <label>Date de fin</label>
+              <input type="date" id="endDate">
+            </div>
+          </div>
+          <label>Type d'absence</label>
+          <select id="typeSelect"></select>
+          <label>Commentaire (optionnel)</label>
+          <textarea id="commentInput" placeholder="Ex : semaine avec l'équipe au complet informée"></textarea>
+          <button class="primary" onclick="submitRequest()">Envoyer la demande</button>
+          <div class="error-inline" id="requestError"></div>
+        </div>
+
+        <div class="card">
+          <h3>Solde de congés</h3>
+          <div id="balancesBox"><div class="loading">Chargement…</div></div>
+          <div class="legend" style="margin-top:22px;">
+            <span><span class="dot" style="background:var(--approved)"></span> Validé</span>
+            <span><span class="dot" style="background:var(--pending)"></span> En attente</span>
+            <span><span class="dot" style="background:var(--refused)"></span> Refusé</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card accrual-card hidden" id="accrualCard" style="margin-top:20px;">
+        <h3>Acquisition automatique</h3>
+        <div id="accrualBox"></div>
+      </div>
+
+      <div class="card" style="margin-top:20px;">
+        <h3>Historique des demandes</h3>
+        <div id="historyBox"><div class="loading">Chargement…</div></div>
+      </div>
+    </div>
+
+    <div class="view" id="view-manager">
+      <header class="page-head">
+        <h1>Validations à traiter</h1>
+        <p id="managerSub"></p>
+      </header>
+
+      <div class="card">
+        <h3>File d'attente</h3>
+        <div id="managerQueue"><div class="loading">Chargement…</div></div>
+      </div>
+
+      <div class="card" style="margin-top:20px;">
+        <h3>Calendrier — 14 prochains jours</h3>
+        <div id="teamStrips"><div class="loading">Chargement…</div></div>
+        <div class="legend">
+          <span><span class="dot" style="background:var(--approved)"></span> Validé</span>
+          <span><span class="dot" style="background:var(--pending)"></span> En attente</span>
+          <span><span class="dot" style="background:var(--weekend)"></span> Week-end</span>
+          <span><span class="dot holiday-dot"></span> Férié</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="view" id="view-rh">
+      <header class="page-head">
+        <h1>Tableau de bord RH</h1>
+        <p>Vue consolidée sur l'ensemble de l'entreprise.</p>
+      </header>
+
+      <div class="grid cols-3" id="kpiBox">
+        <div class="card kpi"><h3>Taux d'absentéisme</h3><div class="loading">…</div></div>
+        <div class="card kpi"><h3>Demandes en attente</h3><div class="loading">…</div></div>
+        <div class="card kpi"><h3>Jours posés (année)</h3><div class="loading">…</div></div>
+      </div>
+
+      <div class="card" style="margin-top:20px;">
+        <h3>Vue par service — 14 prochains jours</h3>
+        <div id="deptStrips"><div class="loading">Chargement…</div></div>
+      </div>
+
+      <div class="card" style="margin-top:20px; display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <h3 style="margin-bottom:4px;">Export pour la paie</h3>
+          <p style="margin:0; font-size:13px; color:var(--ink-soft);">Génère un fichier CSV des congés validés du mois en cours, à transmettre au logiciel de paie.</p>
+        </div>
+        <button class="export-btn" onclick="exportCsv()">Exporter en CSV</button>
+      </div>
+    </div>
+
+    <div class="view" id="view-parametrage">
+      <header class="page-head">
+        <h1>Paramétrage</h1>
+        <p>Configuration des règles de congés et des accès. Réservé aux administrateurs RH.</p>
+      </header>
+
+      <div class="card">
+        <h3>Types d'absence</h3>
+        <table class="settings-table">
+          <thead>
+            <tr><th>Type</th><th>Décompte</th><th>Plafond annuel</th><th>Décompté du solde</th><th>Actif</th></tr>
+          </thead>
+          <tbody id="typesTableBody"></tbody>
+        </table>
+        <div class="field-hint">Le décompte détermine si les week-ends sont retirés (jours ouvrés) ou non (jours calendaires).</div>
+      </div>
+
+      <div class="section-sep">Jours fériés</div>
+      <div class="card">
+        <div class="form-row" style="align-items:flex-end;">
+          <div>
+            <label>Date</label>
+            <input type="date" id="holidayDate">
+          </div>
+          <div style="flex:2;">
+            <label>Libellé</label>
+            <input type="text" id="holidayLabel" placeholder="Ex : Lundi de Pâques">
+          </div>
+          <div>
+            <button class="primary inline" style="margin-top:0;" onclick="addHoliday()">Ajouter</button>
+          </div>
+        </div>
+        <div class="error-inline" id="holidayError"></div>
+        <div id="holidayList" class="holiday-list"><div class="loading">Chargement…</div></div>
+        <div class="field-hint">Les jours fériés sont exclus du décompte « jours ouvrés » et marqués sur les calendriers.</div>
+      </div>
+
+      <div class="section-sep">Acquisition mensuelle automatique</div>
+      <div class="card" style="display:flex; justify-content:space-between; align-items:center; gap:18px; flex-wrap:wrap;">
+        <div>
+          <h3 style="margin-bottom:4px;">Moteur d'acquisition</h3>
+          <p style="margin:0; font-size:13px; color:var(--ink-soft); max-width:560px;">
+            Chaque salarié avec un rattachement « acquisition » voit son solde crédité chaque mois
+            (+<span id="defaultMonthly">2,08</span> j de congés payés par défaut). Déclenché automatiquement une fois par jour.
+          </p>
+        </div>
+        <button class="export-btn" onclick="simulateAccrual()">▶ Simuler l'acquisition du mois</button>
+      </div>
+
+      <div class="section-sep">Utilisateurs &amp; rattachements</div>
+      <div class="card">
+        <table class="settings-table">
+          <thead><tr><th>Nom</th><th>Rôle</th><th>Manager</th><th>Service</th><th>Acquisition</th><th>Actif</th></tr></thead>
+          <tbody id="usersTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="section-sep">Ajouter un utilisateur</div>
+      <div class="card">
+        <div class="form-row">
+          <div>
+            <label>Nom complet</label>
+            <input type="text" id="newUserName" placeholder="Prénom Nom">
+          </div>
+          <div>
+            <label>Email</label>
+            <input type="email" id="newUserEmail" placeholder="prenom.nom@exemple.fr">
+          </div>
+        </div>
+        <div class="form-row">
+          <div>
+            <label>Rôle</label>
+            <select id="newUserRole"></select>
+          </div>
+          <div>
+            <label>Service</label>
+            <select id="newUserService"></select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div>
+            <label>Manager</label>
+            <select id="newUserManager"></select>
+          </div>
+          <div>
+            <label>Mot de passe initial</label>
+            <input type="password" id="newUserPassword" placeholder="6 caractères min." autocomplete="new-password">
+          </div>
+        </div>
+        <div class="form-row">
+          <div>
+            <label>Acquisition mensuelle (jours / mois)</label>
+            <input type="number" step="0.01" id="newUserAccrual" placeholder="Ex : 2.08">
+          </div>
+          <div>
+            <label>Début d'acquisition</label>
+            <input type="date" id="newUserAccrualFrom">
+          </div>
+        </div>
+        <button class="primary" onclick="addUser()">Créer l'utilisateur</button>
+        <div class="error-inline" id="addUserError"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="confettiLayer"></div>
+<div id="toast"></div>
+
+<script src="/app.js"></script>
+</body>
+</html>

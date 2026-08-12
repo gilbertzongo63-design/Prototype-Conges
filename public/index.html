@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Congés+ — Gestion des congés et absences</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<script src="/transitions.js"></script>
+
+<div class="landing">
+  <div class="landing-nav enter">
+    <div class="brand">
+      <div class="brand-mark"></div>
+      <div class="brand-name">Congés+</div>
+    </div>
+    <a href="#" class="cta-ghost" onclick="event.preventDefault(); leavePage('/login.html')">Se connecter</a>
+  </div>
+
+  <div class="hero enter" style="animation-delay:.05s;">
+    <span class="hero-eyebrow">Prototype RH</span>
+    <h1>Les congés de votre équipe, sans le tableur partagé</h1>
+    <p>Demande, validation, solde et calendrier au même endroit — avec le calcul automatique des jours ouvrés, jours fériés inclus.</p>
+    <div class="hero-ctas">
+      <a href="#" class="cta-primary" onclick="event.preventDefault(); leavePage('/login.html')">Se connecter</a>
+    </div>
+  </div>
+
+  <div class="hero-visual enter" style="animation-delay:.12s;">
+    <div class="mock-window">
+      <div class="mock-topbar">
+        <div class="mock-dot"></div><div class="mock-dot"></div><div class="mock-dot"></div>
+      </div>
+      <div class="mock-body">
+        <div class="strip-row">
+          <div class="strip-label">Camille R.</div>
+          <div class="strip">
+            <div class="day weekend"></div><div class="day weekend"></div>
+            <div class="day approved"></div><div class="day approved"></div><div class="day approved"></div>
+            <div class="day"></div><div class="day"></div>
+          </div>
+        </div>
+        <div class="strip-row">
+          <div class="strip-label">Diane T.</div>
+          <div class="strip">
+            <div class="day weekend"></div><div class="day weekend"></div>
+            <div class="day"></div><div class="day pending"></div><div class="day pending"></div>
+            <div class="day pending"></div><div class="day"></div>
+          </div>
+        </div>
+        <div class="strip-row">
+          <div class="strip-label">Youssef N.</div>
+          <div class="strip">
+            <div class="day weekend"></div><div class="day weekend"></div>
+            <div class="day"></div><div class="day"></div><div class="day"></div>
+            <div class="day"></div><div class="day holiday"></div>
+          </div>
+        </div>
+        <div class="legend" style="margin-top:18px;">
+          <span><span class="dot" style="background:var(--approved)"></span> Validé</span>
+          <span><span class="dot" style="background:var(--pending)"></span> En attente</span>
+          <span><span class="dot holiday-dot"></span> Férié</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="feature-grid">
+    <div class="feature-card enter" style="animation-delay:.05s;">
+      <div class="feature-icon i-time">🗓</div>
+      <h3>Un calendrier, pas un formulaire</h3>
+      <p>Le bandeau-temps montre l'équipe en un coup d'œil : qui est là, qui est absent, qui attend une validation.</p>
+    </div>
+    <div class="feature-card enter" style="animation-delay:.1s;">
+      <div class="feature-icon i-check">✓</div>
+      <h3>Validation en un clic</h3>
+      <p>Le manager valide ou refuse depuis sa file d'attente, sans échange d'e-mails ni tableur partagé.</p>
+    </div>
+    <div class="feature-card enter" style="animation-delay:.15s;">
+      <div class="feature-icon i-chart">📊</div>
+      <h3>Un tableau de bord RH</h3>
+      <p>Absentéisme, jours posés, export CSV pour la paie — tout est calculé en direct depuis la base.</p>
+    </div>
+  </div>
+
+  <div class="landing-footer">
+    Prototype interne — pas de collecte de données réelles.
+  </div>
+</div>
+
+</body>
+</html>

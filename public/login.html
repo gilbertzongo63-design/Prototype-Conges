@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connexion — Congés+</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<script src="/transitions.js"></script>
+  <div class="login-shell">
+    <div class="login-card login-card-wide enter">
+      <a href="#" class="brand" style="text-decoration:none;" onclick="event.preventDefault(); leavePage('/index.html')">
+        <div class="brand-mark"></div>
+        <div class="brand-name">Congés+</div>
+      </a>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" data-tab="login" onclick="switchAuthTab('login')">Se connecter</button>
+        <button class="auth-tab" data-tab="register" onclick="switchAuthTab('register')">Créer un compte</button>
+      </div>
+
+      <!-- ===================== CONNEXION ===================== -->
+      <div class="auth-pane active" id="pane-login">
+        <p class="sub">Connectez-vous avec votre email et votre mot de passe.</p>
+
+        <label>Adresse email</label>
+        <div class="input-icon">
+          <span class="icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+          </span>
+          <input type="email" id="loginEmail" placeholder="prenom.nom@exemple.fr" autocomplete="email">
+        </div>
+
+        <label>Mot de passe</label>
+        <div class="input-icon">
+          <span class="icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg>
+          </span>
+          <input type="password" id="loginPassword" placeholder="••••••••" autocomplete="current-password">
+          <button type="button" class="toggle-pwd" aria-label="Afficher le mot de passe" onclick="togglePwd('loginPassword', this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+
+        <button class="primary" id="loginBtn" onclick="doLogin()">Connexion</button>
+        <div class="error-inline" id="loginError"></div>
+
+        <div class="demo-block">
+          <div class="demo-title">Comptes de démonstration</div>
+          <p class="field-hint">Mot de passe commun : <code>demo1234</code> — cliquez pour remplir.</p>
+          <div id="demoUsers" class="demo-users"><div class="loading">Chargement…</div></div>
+        </div>
+      </div>
+
+      <!-- ===================== INSCRIPTION ===================== -->
+      <div class="auth-pane" id="pane-register">
+        <p class="sub">Créez un compte en choisissant votre service et votre rôle.</p>
+
+        <label>Nom complet</label>
+        <input type="text" id="regName" placeholder="Prénom Nom">
+
+        <label>Adresse email</label>
+        <input type="email" id="regEmail" placeholder="prenom.nom@exemple.fr">
+
+        <div class="form-row">
+          <div>
+            <label>Service</label>
+            <select id="regService"></select>
+          </div>
+          <div>
+            <label>Rôle</label>
+            <select id="regRole"></select>
+          </div>
+        </div>
+
+        <div id="regManagerWrap">
+          <label>Rattaché·e au manager (optionnel)</label>
+          <select id="regManager"></select>
+        </div>
+
+        <div class="form-row">
+          <div>
+            <label>Mot de passe</label>
+            <div class="input-icon">
+              <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg></span>
+              <input type="password" id="regPassword" placeholder="6 caractères min." autocomplete="new-password">
+              <button type="button" class="toggle-pwd" aria-label="Afficher le mot de passe" onclick="togglePwd('regPassword', this)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+          <div>
+            <label>Confirmer</label>
+            <div class="input-icon">
+              <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg></span>
+              <input type="password" id="regPassword2" placeholder="Répétez" autocomplete="new-password">
+              <button type="button" class="toggle-pwd" aria-label="Afficher le mot de passe" onclick="togglePwd('regPassword2', this)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <button class="primary" id="regBtn" onclick="doRegister()">Créer mon compte</button>
+        <div class="error-inline" id="regError"></div>
+      </div>
+
+      <p class="login-note">
+        ⚠️ Prototype : les mots de passe sont hachés (scrypt) mais les sessions restent en mémoire.
+        Ne réutilisez pas un vrai mot de passe ici.
+      </p>
+    </div>
+  </div>
+
+  <script>
+    const roleLabels = { salarie: 'Salarié', manager: 'Manager', rh: 'RH / Admin' };
+    const roleOptions = [
+      { value: 'salarie', label: 'Salarié', desc: 'Pose des congés, suit son solde' },
+      { value: 'manager', label: 'Manager', desc: 'Valide les demandes de son équipe' },
+      { value: 'rh', label: 'RH / Admin', desc: 'Tableau de bord, paramétrage' },
+    ];
+
+    fetch('/api/login-options').then(r => r.json()).then(users => {
+      const list = document.getElementById('demoUsers');
+      list.innerHTML = '';
+      users.forEach(u => {
+        const chip = document.createElement('button');
+        chip.className = 'demo-chip';
+        chip.innerHTML = `<span class="demo-name">${u.name}</span><span class="role-tag">${roleLabels[u.role]}</span>`;
+        chip.onclick = () => {
+          document.getElementById('loginEmail').value = u.email;
+          document.getElementById('loginPassword').value = 'demo1234';
+          document.getElementById('loginError').classList.remove('show');
+          chip.classList.add('picked');
+          document.getElementById('loginPassword').focus();
+        };
+        list.appendChild(chip);
+      });
+    });
+
+    fetch('/api/services').then(r => r.json()).then(({ services, managers }) => {
+      document.getElementById('regService').innerHTML =
+        services.map(s => `<option value="${s}">${s}</option>`).join('');
+
+      document.getElementById('regRole').innerHTML =
+        roleOptions.map(r => `<option value="${r.value}">${r.label} — ${r.desc}</option>`).join('');
+
+      const mgrSel = document.getElementById('regManager');
+      mgrSel.innerHTML = '<option value="">Aucun (rattachement direct)</option>' +
+        managers.map(m => `<option value="${m.id}">${m.name}${m.department ? ' · ' + m.department : ''}</option>`).join('');
+
+      document.getElementById('regRole').onchange = () => {
+        const role = document.getElementById('regRole').value;
+        document.getElementById('regManagerWrap').style.display = role === 'salarie' ? 'block' : 'none';
+      };
+      document.getElementById('regManagerWrap').style.display = 'none';
+    });
+
+    function togglePwd(inputId, btn) {
+      const input = document.getElementById(inputId);
+      const showing = input.type === 'text';
+      input.type = showing ? 'password' : 'text';
+      btn.setAttribute('aria-label', showing ? 'Afficher le mot de passe' : 'Masquer le mot de passe');
+    }
+
+    function switchAuthTab(name) {
+      document.querySelectorAll('.auth-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+      document.querySelectorAll('.auth-pane').forEach(p => p.classList.remove('active'));
+      document.getElementById('pane-' + name).classList.add('active');
+    }
+
+    async function doLogin() {
+      const err = document.getElementById('loginError');
+      err.classList.remove('show');
+      const btn = document.getElementById('loginBtn');
+      btn.disabled = true;
+      btn.textContent = 'Connexion…';
+      try {
+        const res = await fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: document.getElementById('loginEmail').value.trim(),
+            password: document.getElementById('loginPassword').value,
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) { err.textContent = data.error; err.classList.add('show'); return; }
+        document.querySelector('.login-card').classList.add('leaving');
+        leavePage('/app.html', 380);
+        return;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Connexion';
+      }
+    }
+
+    async function doRegister() {
+      const err = document.getElementById('regError');
+      err.classList.remove('show');
+      const pwd = document.getElementById('regPassword').value;
+      const pwd2 = document.getElementById('regPassword2').value;
+      if (pwd !== pwd2) { err.textContent = 'Les mots de passe ne correspondent pas.'; err.classList.add('show'); return; }
+
+      const btn = document.getElementById('regBtn');
+      btn.disabled = true;
+      btn.textContent = 'Création…';
+      try {
+        const res = await fetch('/api/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: document.getElementById('regName').value.trim(),
+            email: document.getElementById('regEmail').value.trim(),
+            service: document.getElementById('regService').value,
+            role: document.getElementById('regRole').value,
+            manager_id: Number(document.getElementById('regManager').value) || null,
+            password: pwd,
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) { err.textContent = data.error; err.classList.add('show'); return; }
+        document.querySelector('.login-card').classList.add('leaving');
+        leavePage('/app.html', 380);
+        return;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Créer mon compte';
+      }
+    }
+
+    document.getElementById('loginPassword').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+    document.getElementById('regPassword2').addEventListener('keydown', e => { if (e.key === 'Enter') doRegister(); });
+  </script>
+</body>
+</html>
